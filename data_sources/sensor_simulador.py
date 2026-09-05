@@ -52,6 +52,8 @@ def run_sensor(patient_id="PACIENTE-100"):
     print("Iniciando transmisión de telemetría ininterrumpida...")
     
     # 3. Generación de Flujo Continuo
+    sample_count = 0
+    second_count = 0
     while True:
         for value in signals:
             payload = {
@@ -62,6 +64,12 @@ def run_sensor(patient_id="PACIENTE-100"):
             
             # Envío al stream
             producer.send(TOPIC_NAME, payload)
+            sample_count += 1
+            
+            # Reporte cada 100 muestras (~1 segundo a frecuencia 100Hz)
+            if sample_count % 100 == 0:
+                second_count += 1
+                print(f"[DATA SOURCE] Enviando segundo #{second_count} | {sample_count} latidos transmitidos")
             
             # Retraso para simular la frecuencia de muestreo del sensor en tiempo real
             time.sleep(0.01) 
