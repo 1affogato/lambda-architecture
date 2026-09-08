@@ -2,7 +2,7 @@
 ### *Detección de Arritmias en Tiempo Real con Machine Learning*
 
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
-![Python](https://img.shields.io/badge/Python-3.12%2B-green.svg)
+![Python](https://img.shields.io/badge/Python-3.12-green.svg)
 ![Kafka](https://img.shields.io/badge/Streaming-Kafka-orange.svg)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-blue.svg)
 
@@ -28,7 +28,7 @@ El flujo de datos sigue el patrón estándar de la Arquitectura Lambda para gara
 | :--- | :--- |
 | **Streaming** | Apache Kafka |
 | **Model Serving** | MLflow |
-| **Procesamiento** | Python (Pandas, Scikit-Learn) |
+| **Procesamiento** | Python 3.12 (Pandas, Scikit-Learn, WFDB) |
 | **Almacenamiento** | PostgreSQL (Data Lake en JSONL) |
 | **Visualización** | Grafana |
 | **API** | FastAPI |
@@ -55,7 +55,7 @@ lambda-architecture/
 
 ## ⚙️ Instalación y Configuración
 
-> **Importante:** Asegúrate de tener Docker Desktop y Python 3.12+ instalados y en ejecución.
+> **⚠️ Requisito Estricto de Python:** Se debe utilizar **Python 3.12**. Las librerías de procesamiento de señales y Machine Learning (`wfdb`, `numpy`, `scipy`, `scikit-learn`) dependen de extensiones binarias C compiladas para Python 3.12. Versiones superiores (como 3.13 o 3.14) causarán incompatibilidades binarias al importar NumPy o WFDB. Además, asegúrate de tener Docker Desktop instalado y en ejecución.
 
 ### 1. Variables de Entorno
 
@@ -65,20 +65,21 @@ Copia la plantilla de variables de entorno y ajusta las credenciales si es neces
 cp .env.example .env
 ```
 
-### 2. Preparar el Entorno e Instalar Dependencias (¡Paso Crítico!)
+### 2. Preparar el Entorno e Instalar Dependencias (¡Paso Crítico con Python 3.12!)
 
-Para garantizar que librerías médicas como `wfdb` y conectores como `kafka-python-ng` funcionen correctamente sin afectar tu sistema global, **debes aislar el proyecto en un entorno virtual**.
+Para asegurar que todo funcione sin conflictos de versiones, **crea el entorno virtual explícitamente con Python 3.12**:
 
-**En Windows (PowerShell / CMD):**
-```bash
-# 1. Crear el entorno virtual
-python -m venv venv
+```powershell
+# 1. Crear el entorno virtual con Python 3.12
+py -3.12 -m venv venv
 
 # 2. Activar el entorno virtual
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
+# (O en CMD clásico: venv\Scripts\activate.bat)
 
 # 3. Instalar las dependencias exactas
 pip install -r requirements.txt
+```
 
 ### 3. Configurar Base de Datos MLflow y Datos Médicos
 
@@ -91,6 +92,7 @@ pip install -r requirements.txt
 ## 🚀 Guía de Ejecución
 
 Abre terminales separadas para ejecutar los componentes y observar el flujo de la arquitectura en acción:
+Procura siempre estar en el entorno previamente creado, de lo contrario generara conflicto
 
 ### Paso 1: Levantar Infraestructura
 
@@ -99,6 +101,7 @@ docker-compose up -d
 ```
 
 Espera ~30s a que Kafka inicie. MLflow estará disponible en `http://localhost:5001`.
+Despues de los 30s puede suceder que kafka no haya iniciado, revisa manualmente en Docker Desktop para confirmarlo o bien, iniciarlo
 
 ### Paso 2: Entrenar el Modelo *(Requisito para Speed Layer)*
 
@@ -146,45 +149,64 @@ python batch/scheduler.py
 Para visualizar correctamente el flujo de datos y las alertas, sigue estos pasos de configuración en el dashboard:
 
 #### 1. Conexión de la Base de Datos (Data Source)
-- **Tipo:** PostgreSQL
+- Click en Menu
+- Connections -> Add new connection
+- click en PostgreSQL
 - **Host:** `postgres:5432` (si usas Docker) o `localhost:5432`
 - **Database:** `medical_iot` | **User:** `admin` | **Password:** `admin`
 - **TLS/SSL Mode:** disable
 - **Paso Crítico:** Haz clic en *Save & Test*. Si aparece en verde, la comunicación con la base de datos es exitosa.
 
 #### 2. Panel de Monitoreo en Tiempo Real (Speed Layer)
+- Click en Menu
+- Click en Dashboards
+- Click en New -> New Dashboard
+- Click en Add visualization
+- Selecciona la base de datos PostgreSQL
+
 Para ver la señal de ECG y los puntos de anomalía superpuestos en la misma gráfica:
 - **Tipo de Visualización:** Time series
 
 **Query A (Línea de Ritmo Continuo):**
 ```sql
-SELECT timestamp AS "time", ecg_value 
+SELECT 
+  (timestamp AT TIME ZONE 'America/Mexico_City') AS "time", 
+  ecg_value 
 FROM cardiac_anomalies 
-ORDER BY timestamp ASC
+WHERE $__timeFilter(timestamp AT TIME ZONE 'America/Mexico_City')
+ORDER BY timestamp ASC;
 ```
 
 **Query B (Puntos de Alerta):**
 ```sql
-SELECT timestamp AS "time", ecg_value AS "ANOMALÍA" 
+SELECT 
+  (timestamp AT TIME ZONE 'America/Mexico_City') AS "time", 
+  ecg_value AS "ANOMALÍA" 
 FROM cardiac_anomalies 
-WHERE is_anomaly = true 
-ORDER BY timestamp ASC
+WHERE $__timeFilter(timestamp AT TIME ZONE 'America/Mexico_City') AND is_anomaly = true 
+ORDER BY timestamp ASC;
 ```
 
-- **Ajuste de Estilo (Panel de la derecha):** Para la serie "ANOMALÍA", ve a *Overrides* y añade una regla para que el estilo sea *Points* (tamaño 10) y el color sea *Rojo Intenso*. Esto dibujará un punto sobre la línea cada vez que el modelo detecte una arritmia.
+
+- **Ajuste de Estilo (Panel de la derecha):** Para la serie "ANOMALÍA", ve a *Overrides* y añade una regla "fields with name", escoges ANOMALIA, click en Add override property escoges "Graph styles > Style" y seleccionas *Points*, despues click en Add override property escoges "Graph styles > Point size", lo pones en 10,  y el color sea *Rojo Intenso*, click en Add override property y escoges "Standard options > Color" y seleccionas el color rojo. Esto dibujará un punto sobre la línea cada vez que el modelo detecte una arritmia. Click en Apply
+
+
 
 #### 3. Panel de Tendencias Históricas (Batch Layer)
+- Damos click en el boton Add > Visualization
 - **Tipo de Visualización:** Table (Tabla) o Stat
 
 **Query:**
 ```sql
 SELECT 
-  fecha AS "time", 
-  promedio_ecg AS "Media ECG", 
+  fecha AS "Fecha",
+  patient_id AS "Paciente",
+  total_muestras AS "Muestras Procesadas",
+  ROUND(promedio_ecg::numeric, 4) AS "Media ECG", 
   max_ecg AS "Pico Máximo", 
   min_ecg AS "Pico Mínimo"
 FROM vitals_daily_batch 
-ORDER BY fecha DESC
+ORDER BY fecha DESC;
 ```
 
 #### 4. Notas para evitar fallos de visualización
@@ -197,6 +219,7 @@ ORDER BY fecha DESC
 
 | Error | Solución |
 | :--- | :--- |
+| `Importing the numpy C-extensions failed` / `No module named 'numpy._core._multiarray_umath'` | El entorno virtual se creó con una versión distinta (ej. Python 3.14). Recrea el entorno estrictamente con Python 3.12: `py -3.12 -m venv venv --clear`. |
 | `No module named 'kafka.vendor.six.moves'` | Desinstala `kafka-python` e instala `kafka-python-ng` (compatibilidad Python 3.12+). |
 | `RESOURCE_DOES_NOT_EXIST: Run with id=latest` | Ejecuta `python batch/train_model.py` primero para registrar el modelo en la versión 1. |
 | `MLflow connection error` | Asegúrate de que el puerto `5001` esté mapeado en `docker-compose.yml` y en tu archivo `.env`. |
