@@ -1,7 +1,6 @@
 # 🏥 Medical IoT: Arquitectura Lambda Pura
 ### *Detección de Arritmias en Tiempo Real con Machine Learning*
 
-![License](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-green.svg)
 ![Kafka](https://img.shields.io/badge/Streaming-Kafka-orange.svg)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-blue.svg)
@@ -131,7 +130,7 @@ python streaming/anomaly_detector.py
 python batch/scheduler.py
 ```
 
-> **Nota:** Si usas la GUI `main_launcher.py`, puedes omitir el Paso 4 y controlar los procesos directamente desde la interfaz. Aun asi, se aconseja encarecidamente utilizar los comandos propuestos para tener un mejor entendimiento del funcionamiento de la arquitectura y facilitar la depuración de errores.
+> **Nota:** Si usas la GUI `main_launcher.py`, puedes omitir el Paso 3 y 4 y controlar los procesos directamente desde la interfaz. Aun asi, se aconseja encarecidamente utilizar los comandos propuestos para tener un mejor entendimiento del funcionamiento de la arquitectura y facilitar la depuración de errores.
 
 ---
 
