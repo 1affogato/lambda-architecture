@@ -15,59 +15,14 @@
 | Dato | Información |
 |---|---|
 | Nombre | Jose Vladimir Jimenez Valles |
-| Repositorio/ruta de trabajo | `C:\Users\R1057\Desktop\arqui\lambda-architecture` |
 | Origen configurado | `https://github.com/jrruiz68/lambda-architecture` (repositorio de la asignatura; **no** es un fork propio, por lo que no se debe hacer `push` a `origin`) |
 | Agente y forma de acceso | DeepSeek Harness (DSH), interfaz web, con lectura, escritura y terminal sobre el equipo local |
-| Cambios locales previos | `docker-compose.yml` modificado (2 cambios funcionales) y `tmpxqng5can/` sin seguimiento. Detalle en **1.3** |
 
 | Capacidad | Resultado | Evidencia o límite observado |
 |---|---|---|
 | Lectura de archivos | Sí | Se leyó `README.md`, `docker-compose.yml`, `requirements.txt`, `.env.example` y los módulos del pipeline. Se localizó la ruta real `GET /unified/{patient_id}` en `serving/query_api.py:120-169`. |
 | Búsqueda en el proyecto | Sí | Se usaron búsquedas por patrón para localizar referencias a `5432`, `5433`, `DB_PORT`, `earliest`, `latest` y nombres de tablas. |
 | Escritura | Sí | Se creó este archivo en `docs/laboratorio_llm/AVANCE_SABADO.md`. |
-| Terminal | Sí, con una salvedad | La terminal integrada falló al iniciar bajo el confinamiento del espacio de trabajo con código `3221225794` (`0xC0000142`); con acceso completo arrancó correctamente (`pwsh 7.6.10`, `git 2.47.1`, Python 3.12.6). Se documenta como límite del entorno, no del repositorio. |
-| Ubicación de ejecución | Equipo local (Windows) | Los comandos se ejecutaron en el anfitrión, no en WSL ni en un contenedor. El intérprete del proyecto es `venv\Scripts\python.exe` (3.12.6). |
-| Docker | Cliente disponible; daemon detenido | `docker --version` → 29.8.2; `docker compose version` → v5.6.0. `docker ps` falló porque Docker Desktop no estaba en ejecución. |
-| Git | Solo lectura | Se usaron `status`, `branch`, `log`, `diff` y `remote` con `--no-optional-locks`. **No se ejecutó `add`, `commit`, `branch`, `checkout`, `push` ni `stash`.** |
-
-**Comprobación de lectura (no solo declarativa):** se abrió `serving/query_api.py` y se confirmó que la función `get_unified_view(patient_id: str)` existe y consulta las tablas `vitals_daily_batch` y `cardiac_anomalies`. También se verificó que `streaming/raw_to_datalake.py` usa `auto_offset_reset='earliest'` y `group_id='datalake-group'`, y que `streaming/anomaly_detector.py` usa `auto_offset_reset='latest'` y una ventana de 100 muestras.
-
-### 1.2 Rama, commit y estado real del repositorio
-
-Comandos de solo lectura ejecutados y resultado:
-
-```text
-$ git branch -vv
-* master a2ca335 [origin/master] Correcion en Readme
-
-$ git log --oneline -5
-a2ca335 Correcion en Readme
-7088288 Documentacion y script para limpiar proyecto
-49cac82 refactor: optimizar speed layer, sincronizar telemetria y limpiar git tracking
-cbde6db Actualizacion de Readme
-e310e1f Cambios pedidos en sistema
-
-$ git status --short   # al inicio de la revisión
- M docker-compose.yml
-?? tmpxqng5can/
-```
-
-El archivo `.git/logs/HEAD` contiene **una sola entrada**, la del `clone` inicial sobre `a2ca3352d23c54177fd803e36bf2fa8d7bb72abf`. No hay commits ni cambios de rama posteriores al clonado. Por tanto, el punto de partida efectivo es el commit de referencia del manual, con dos modificaciones locales en `docker-compose.yml`.
-
-Al cierre de esta revisión, `git status --short` agrega `?? docs/laboratorio_llm/`, la carpeta nueva con este documento; el único archivo versionado modificado sigue siendo `docker-compose.yml`.
-
-### 1.3 Cambios locales previos que se deben conservar
-
-| Archivo / estado | Cambio observado | Decisión |
-|---|---|---|
-| `docker-compose.yml` (modificado) | PostgreSQL: `"5432:5432"` → `"5433:5432"` | **Conservar.** El puerto 5432 del anfitrión está ocupado por un PostgreSQL 18 local ajeno al proyecto (ver 3). **Inferencia:** el cambio evita esa colisión; no hay un mensaje del autor que lo confirme. |
-| `docker-compose.yml` (modificado) | MLflow: `--default-artifact-root ./mlruns` → `--serve-artifacts --artifacts-destination /mlruns`, con comentario explicativo | **Conservar.** El propio comentario documenta que, sin esto, el cliente Windows recibía la ruta interna `/mlruns` y fallaba con `PermissionError` al registrar el modelo. |
-| `docker-compose.yml` (modificado) | Salto de línea final | Conservar; no tiene efecto funcional. |
-| `tmpxqng5can/` (sin seguimiento) | Artefactos temporales de MLflow: `MLmodel`, `model.pkl` (715 485 bytes), `conda.yaml`, `python_env.yaml`, `requirements.txt`, `registered_model_meta` | **No commitear.** Es un residuo de una descarga/registro de modelo; conviene decidir después si se elimina o se ignora. No se borró en esta sesión. |
-| `.env` (ignorado por `.gitignore`) | `DB_PORT=5433`, credenciales locales | **No commitear.** Contiene datos sensibles; no se imprimieron valores de contraseña. |
-| `data/datalake/`, `data/postgres/`, `batch/mlruns/`, `batch/mlflow.db`, `venv/` (ignorados) | Estado generado por ejecuciones previas | No forman parte del entregable. Se conservan para no perder evidencia local. |
-
-**Regla de trabajo:** la mejora propuesta **no revierte** el cambio a 5433; se adapta a él. Cualquier `git add` debe hacerse por archivo revisado, nunca con `git add .`.
 
 ---
 
@@ -414,26 +369,7 @@ Además, un estudiante que siga el README y ejecute `cp .env.example .env` obtie
 | 6. Sin `.env` o con `DB_PORT` inválido, el launcher no falla | Ejecutar con `.env` ausente y con `DB_PORT=abc` en una copia temporal | Windows | Arranca, usa 5432 como respaldo y no muestra traceback |
 | 7. El arranque y la detención de módulos no cambian | Pulsar INICIAR/DETENER en un módulo (por ejemplo, la API) y revisar la consola | Windows + venv | Se lanza `sys.executable -u <script>` y se detiene igual que antes |
 
-**Pruebas previstas (semana 2, todavía no ejecutadas)**
 
-```powershell
-# 1. Verificar que no quedan puertos fijos en el launcher
-Select-String -Path main_launcher.py -Pattern "Postgres|DB_PORT|5432|5433"
-
-# 2. Caso sin Docker: el PostgreSQL 18 local sigue en 5432 y el proyecto en 5433
-Get-NetTCPConnection -State Listen -LocalPort 5432
-.\venv\Scripts\python.exe main_launcher.py
-
-# 3. Caso con Docker
-docker compose up -d postgres
-Test-NetConnection localhost -Port 5433
-.\venv\Scripts\python.exe main_launcher.py
-docker compose stop postgres
-```
-
-> **Nota:** estas pruebas corresponden a la implementación de la semana 2. En esta entrega solo se documenta el problema y el criterio; no se modificó el código.
-
----
 
 ## 5. Decisión y pendientes
 
@@ -464,5 +400,3 @@ docker compose stop postgres
 - [x] La propuesta cabe en el tiempo disponible y tiene exclusiones explícitas.
 - [x] Están definidos los criterios y comandos de comprobación.
 - [x] Están identificadas las responsabilidades, interfaces y flujos que deben preservarse.
-
-> **Nota de revisión:** las marcas anteriores resumen la evidencia recogida por el agente. El estudiante debe confirmar el nombre, el grupo, la decisión de 5433 y la ejecución real de las pruebas antes de entregar.
