@@ -14,18 +14,11 @@
 
 | Dato | Información |
 |---|---|
-| Nombre | **PENDIENTE — completar antes de entregar** |
-| Grupo/equipo | **PENDIENTE — completar antes de entregar** |
+| Nombre | Jose Vladimir Jimenez Valles |
 | Repositorio/ruta de trabajo | `C:\Users\R1057\Desktop\arqui\lambda-architecture` |
 | Origen configurado | `https://github.com/jrruiz68/lambda-architecture` (repositorio de la asignatura; **no** es un fork propio, por lo que no se debe hacer `push` a `origin`) |
-| Rama y commit inicial | `master` · `a2ca3352d23c54177fd803e36bf2fa8d7bb72abf` · “Correcion en Readme” |
-| Sistema operativo y versión | Windows 11 Pro · 10.0.26300 · AMD64 |
 | Agente y forma de acceso | DeepSeek Harness (DSH), interfaz web, con lectura, escritura y terminal sobre el equipo local |
 | Cambios locales previos | `docker-compose.yml` modificado (2 cambios funcionales) y `tmpxqng5can/` sin seguimiento. Detalle en **1.3** |
-
-### 1.1 Conexión del agente y capacidades comprobadas
-
-La sesión se abrió inicialmente en `C:\Users\R1057\Desktop\lambda-arqui`, una carpeta que solo contiene `Kit_Lambda_LLM` (manual y plantillas). **El repositorio no estaba en esa ruta.** Se localizó en `C:\Users\R1057\Desktop\arqui\lambda-architecture` y se verificó la lectura directamente sobre esa copia.
 
 | Capacidad | Resultado | Evidencia o límite observado |
 |---|---|---|
