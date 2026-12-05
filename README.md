@@ -151,7 +151,7 @@ Para visualizar correctamente el flujo de datos y las alertas, sigue estos pasos
 - Click en Menu
 - Connections -> Add new connection
 - click en PostgreSQL
-- **Host:** `postgres:5432` (si usas Docker) o `localhost:5432`
+- **Host:** `postgres:5432` (red interna de Docker) o `localhost:5433` (desde el anfitrión)
 - **Database:** `medical_iot` | **User:** `admin` | **Password:** `admin`
 - **TLS/SSL Mode:** disable
 - **Paso Crítico:** Haz clic en *Save & Test*. Si aparece en verde, la comunicación con la base de datos es exitosa.

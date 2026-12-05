@@ -9,6 +9,25 @@ import webbrowser
 import socket
 import time
 
+from dotenv import load_dotenv
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+
+def _leer_puerto_postgres(default=5432):
+    """Lee DB_PORT del .env y valida que sea un puerto TCP utilizable."""
+    raw = os.getenv("DB_PORT", str(default))
+    try:
+        port = int(raw)
+        if 1 <= port <= 65535:
+            return port
+    except (TypeError, ValueError):
+        pass
+    print(f"[WARN] DB_PORT inválido ({raw!r}); se usará el valor de respaldo {default}.")
+    return default
+
+
 class LambdaCommandCenter:
     def __init__(self, root):
         self.root = root
@@ -18,6 +37,7 @@ class LambdaCommandCenter:
 
         self.msg_queue = queue.Queue()
         self.processes = {}
+        self.pg_port = _leer_puerto_postgres()
         
         # Global stats counters
         self.counters = {
@@ -28,7 +48,7 @@ class LambdaCommandCenter:
         # Infrastructure states (Kafka, Postgres, MLflow, FastAPI)
         self.infra_status = {
             "Kafka (9092)": False,
-            "Postgres (5432)": False,
+            f"Postgres ({self.pg_port})": False,
             "MLflow (5001)": False,
             "FastAPI API (8000)": False
         }
@@ -65,7 +85,8 @@ class LambdaCommandCenter:
             "btn": font.Font(family="Segoe UI", size=8, weight="bold")
         }
 
-    def check_port(self, host, port):
+    @staticmethod
+    def check_port(host, port):
         try:
             with socket.create_connection((host, port), timeout=0.3):
                 return True
@@ -76,7 +97,7 @@ class LambdaCommandCenter:
         """Periodically checks ports for required services in the background"""
         while self.infra_running:
             self.infra_status["Kafka (9092)"] = self.check_port("localhost", 9092)
-            self.infra_status["Postgres (5432)"] = self.check_port("localhost", 5432)
+            self.infra_status[f"Postgres ({self.pg_port})"] = self.check_port("localhost", self.pg_port)
             self.infra_status["MLflow (5001)"] = self.check_port("localhost", 5001)
             self.infra_status["FastAPI API (8000)"] = self.check_port("localhost", 8000)
             
