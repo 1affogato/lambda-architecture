@@ -34,7 +34,7 @@ services:
       POSTGRES_PASSWORD: admin
       POSTGRES_DB: medical_iot
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
 
@@ -57,7 +57,11 @@ services:
     image: ghcr.io/mlflow/mlflow:latest
     ports:
       - "5001:5000"
-    command: mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns --host 0.0.0.0
+    # --serve-artifacts / --artifacts-destination: el servidor de MLflow se encarga
+    # de escribir los artefactos en /mlruns (volumen montado en ./batch/mlruns).
+    # Sin esto, el cliente Windows recibiria la ruta interna "/mlruns" y fallaria
+    # con PermissionError al registrar el modelo.
+    command: mlflow server --backend-store-uri sqlite:///mlflow.db --serve-artifacts --artifacts-destination /mlruns --host 0.0.0.0
     volumes:
       - ./batch/mlruns:/mlruns
       - ./batch/mlflow.db:/mlflow.db
