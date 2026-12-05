@@ -1,12 +1,12 @@
 # Avance del sábado · propuesta de mejora y arquitectura inicial
 
-> **Borrador de trabajo.** Documento elaborado con apoyo del agente a partir de la inspección del repositorio el **19/11/2026**. Las comprobaciones marcadas como *observadas* se ejecutaron en esa sesión; las marcadas como *PENDIENTE* no. El estudiante debe revisar nombres, datos y decisiones antes de entregar.
+> **Documento histórico del avance del 21/11/2026.** Conserva el estado inicial, las vistas *antes del cambio* y la propuesta. La implementación, las pruebas y las vistas finales están en [`REPORTE_INDIVIDUAL.md`](REPORTE_INDIVIDUAL.md).
 
 | Campo | Valor |
 |---|---|
 | Fecha de elaboración | 19/11/2026 |
 | Entrega | Sábado 21/11/2026 |
-| Estado | Arquitectura inicial + propuesta; **sin implementar** |
+| Estado | Avance inicial; implementación cerrada en `REPORTE_INDIVIDUAL.md` |
 
 ---
 
